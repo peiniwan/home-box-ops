@@ -24,7 +24,7 @@
 
 | 模块 | 用到的软件 | 说明 |
 | --- | --- | --- |
-| **私人密码库** | Vaultwarden | Bitwarden 客户端直连，数据在自己硬盘上，不再交年费 |
+| **私人密码库** | Vaultwarden（docker） | Bitwarden 客户端直连，数据在自己硬盘上，不再交年费 |
 | **全家云相册** | PhotoPrism + Syncthing | 手机连 WiFi 自动上传，家里删了手机也同步删，有回收站 |
 | **家庭影院** | aria2 + AriaNg + nginx + ffmpeg | 手机丢任务 → 自动下 → 自动改中文名 → 自动补字幕 → 内封进视频 |
 | **局域网共享盘** | Samba | 电视、盒子、电脑直接读写，老电视也认 |
@@ -33,7 +33,7 @@
 | **科学上网（可选）** | mihomo | 独立成「出口节点」，按设备开关，不再全屋接管 |
 | **Telegram AI 管家** | 任意 Agent + Bot API | 在地铁上发一句话，它在家里的盒子上动手 |
 | **备胎 AI（救命用）** | 纯命令行 Agent | 主 AI 把自己搞死时，SSH 进去手动叫醒它 |
-| **远程唤醒电脑** | 自写 agent + RTC 定时器 | 面板点一下让家里的电脑睡 / 定时醒 / 醒来发回执 |
+| **叫醒电脑** | WoL / RTC 定时器 + 自写 agent | **插网线的台式机直接发魔术包就行**；只连 Wi-Fi 的笔记本收不到，改用系统定时唤醒 |
 | **网页面板** | 单文件 Python + 原生 JS | 一个页面看完全家状态，不装 Grafana 那一套 |
 | **自动化脚本** | systemd timer + cron | 半夜备份、清垃圾、整理电影、筛直播源、盯陌生设备、蹲价格 |
 | **掉电取证** | 自写脚本 | 记录每次重启的死因，专治「又自己重启了」 |
@@ -150,6 +150,7 @@ CPU    负载 0.33（四核满载 4.0）
 
 3. **备份盘平时是断电的。**
    系统里根本看不见它，勒索病毒也摸不到。每天凌晨上电、同步、卸载、断电，全程脚本控制。
+   完整时序（谁触发、跑多久、失败怎么收尾）在 `docs/storage-backup.md` 第 2–3 节。
 
 ---
 
@@ -173,8 +174,10 @@ CPU    负载 0.33（四核满载 4.0）
 docs/install.md          ← 0 → 能 SSH 进去、数据盘挂好
 docs/network.md          ← 远程接入、出口节点、DNS
 docs/storage-backup.md   ← 备份盘断电、镜像、换盘恢复
+docs/passwords.md        ← 密码库（docker 部署 / 备份 / 恢复演练）
 docs/photos-sync.md      ← 相册 + 多设备同步 + SMB
 docs/media.md            ← 下载机全流程（这部分坑最多）
+docs/pc-power.md         ← 电脑睡/醒：有线 WoL vs 笔记本定时唤醒
 docs/ai-agent.md         ← 两个 AI
 docs/automation.md       ← 定时任务 + 面板
 docs/pitfalls.md         ← 踩坑总表，出问题先查这里
@@ -191,8 +194,10 @@ docs/
   install.md              装机：刷系统 → 静态 IP → 挂盘 → docker → 目录约定
   network.md              远程接入、出口节点、DNS 污染、双层 NAT
   storage-backup.md       备份盘断电、镜像与校验、换盘恢复、灾难演练
+  passwords.md            密码库：docker 部署、备份、恢复演练
   photos-sync.md          PhotoPrism / Syncthing / Samba / HTTP 播放
   media.md                aria2 下载机：找源、码率、字幕、音轨、改名
+  pc-power.md             电脑睡/醒：有线 WoL、笔记本 RTC 定时唤醒、静默唤醒
   ai-agent.md             双 AI：常驻管家 + 备胎
   automation.md           定时任务体系、面板、监控口径
   pitfalls.md             坑总表（按模块，症状 → 判据 → 解法）

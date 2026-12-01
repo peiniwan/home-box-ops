@@ -84,8 +84,10 @@ tailscale status    # 认准盒子的那一行，别看串本机自己的地址
 | 「装系统 / 换新盒子 / 怎么开始」 | `docs/install.md` |
 | 「家里没网了 / 某个网站打不开 / 出口节点」 | `docs/network.md` |
 | 「磁盘满了 / 备份跑了吗 / 备份盘没断电 / 换盘」 | `docs/storage-backup.md` |
+| 「密码库打不开 / 换手机登不上 / 恢复演练」 | `docs/passwords.md` |
 | 「相册不显示 / 标签太少 / 同步没反应 / 电视连不上共享盘」 | `docs/photos-sync.md` |
 | 「下个电影 / 有字幕的 1080p / 下完没字幕 / 手机看片卡」 | `docs/media.md` |
+| 「让电脑睡 / 定时叫醒 / 电脑没醒 / 唤醒没反应」 | `docs/pc-power.md` |
 | 「AI 管家不回话 / 怎么让它干活 / 它挂了」 | `docs/ai-agent.md` |
 | 「面板打不开 / 流量数字不对 / 加个卡片」 | `docs/automation.md` |
 | 任何报错、任何「上次是怎么修的」 | `docs/pitfalls.md` ← **优先查这里** |

@@ -86,6 +86,38 @@ ExecStopPost=-/usr/local/sbin/backup-disk.sh off
 
 ## 3. 夜间镜像
 
+### 半夜这两分钟到底发生了什么
+
+一次完整的夜间备份就一条链，全部由 systemd timer 触发，不需要人参与：
+
+```
+03:00  mirror.timer 触发 mirror.service（oneshot，随机延后 0~5 分钟）
+  │
+  ├─ ExecStart  backup-disk.sh on
+  │               echo 1 > authorized        盘上电
+  │               等设备节点出现（最多 20 秒）
+  │               systemctl start mnt-backup.mount
+  │
+  ├─ ExecStart  mirror.sh
+  │               rsync -aHAX --delete --delete-excluded  (几十分钟，看数据量)
+  │               周日那次额外带 --checksum（逐字节核对，一轮几小时）
+  │
+  └─ ExecStopPost  backup-disk.sh off          ← 不管服务是正常结束、超时还是被 kill，都会执行
+                  sync → blockdev --flushbufs → stop mnt-backup.mount → sleep 3 → echo 0
+  │
+  磁盘从系统里消失，直到第二天 03:00
+```
+
+三个关键点：
+
+1. **断电挂在 `ExecStopPost`，不写在脚本最后一行。**
+   写在最后一行的话，服务被 kill 或超时就不会执行，盘会挂一整天（踩过）。
+2. **只在一个上电窗口里干完所有事。**
+   校验不要再单独排一个 timer —— 实测「镜像 04:16 结束、校验 04:20 开始」，刚断的盘 4 分钟又被拉起来，
+   而且校验要跑两轮。改成周日那次镜像自己带 `--checksum`。
+3. **中途有人要看文件怎么办？** 手动 `backup-disk.sh on` 上电，用完 `off`。
+   别去 `echo 1 > authorized` 绕过脚本——守卫和 flush 都没了。
+
 ```bash
 rsync -aHAX --delete --delete-excluded "${EXC[@]}" <DATA_ROOT>/ <BACKUP_ROOT>/
 ```
