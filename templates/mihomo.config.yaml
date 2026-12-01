@@ -16,7 +16,7 @@ tcp-concurrent: true
 listeners:
   # 回环给本机脚本
   - { name: lo-http,  type: http,  port: 7890, listen: 127.0.0.1 }
-  # Tailscale 地址：外面设备手动填代理用
+  # Tailscale 地址：外面设备手动填代理用（示例值，换成你自己的）
   - { name: ts-http,  type: http,  port: 7890, listen: 100.64.0.10 }
   - { name: ts-socks, type: socks, port: 7891, listen: 100.64.0.10 }
   # 出口节点导流（iptables REDIRECT 的目标）—— 必须写在这里，顶层 redir-port 不管用
