@@ -1,0 +1,32 @@
+# 真实参数文件，绝不提交
+box.env
+*.env
+!*.env.example
+
+# 凭据
+*.token
+*.key
+*.pem
+cookies.txt
+
+# 运行时产物
+*.log
+*.log.*
+logs/
+notify-pending/
+*.db
+*.sqlite
+state.json
+
+# 备份与临时
+*.bak
+*.bak-*
+*.old-*
+.tmp-*
+__pycache__/
+*.pyc
+
+# 系统
+.DS_Store
+Thumbs.db
+desktop.ini

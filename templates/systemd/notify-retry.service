@@ -1,0 +1,25 @@
+# /etc/systemd/system/notify-retry.service + .timer
+#
+# 推送到失败后要有补发，别只报一句「发送失败」就算了。
+# 用法：脚本里 notify.sh 失败会写进 notify-pending/，这个 timer 每 20 分钟收一次。
+# （更细的做法：失败时用 systemd-run --on-active=30min 排 30 分钟/1 小时/1.5 小时三次，
+#   把 timer 当兜底。）
+
+[Unit]
+Description=Retry pending notifications
+
+[Service]
+Type=oneshot
+Environment=BOX_ENV=/etc/home-box/box.env
+ExecStart=/usr/local/sbin/notify.sh --retry-pending
+
+# --- 下面是 timer 部分，存为 notify-retry.timer ---
+# [Unit]
+# Description=Retry pending notifications every 20min
+#
+# [Timer]
+# OnBootSec=10min
+# OnUnitActiveSec=20min
+#
+# [Install]
+# WantedBy=timers.target

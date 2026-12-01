@@ -1,0 +1,87 @@
+# mihomo 配置骨架 —— 只保留结构，节点全部来自 provider，不在这里写死
+# 改完先预检：mihomo -t -d /etc/mihomo    （出现 test is successful 才 restart）
+# 部署路径：/etc/mihomo/config.yaml
+
+mixed-port: 7890                 # 本机脚本用
+allow-lan: false                 # 局域网要用就开，并配合下面的 listeners
+mode: rule
+log-level: warning
+ipv6: false
+external-controller: 0.0.0.0:9090
+secret: "<自己生成一串，别用默认空值>"
+unified-delay: true
+tcp-concurrent: true
+
+# 🔴 绑多个地址只能用 listeners，bind-address 只接受单个字符串
+listeners:
+  # 回环给本机脚本
+  - { name: lo-http,  type: http,  port: 7890, listen: 127.0.0.1 }
+  # Tailscale 地址：外面设备手动填代理用
+  - { name: ts-http,  type: http,  port: 7890, listen: 100.64.0.10 }
+  - { name: ts-socks, type: socks, port: 7891, listen: 100.64.0.10 }
+  # 出口节点导流（iptables REDIRECT 的目标）—— 必须写在这里，顶层 redir-port 不管用
+  - { name: ts-redir, type: redir, port: 7892, listen: 100.64.0.10 }
+
+# 🔴 sniffer 必须开：REDIRECT 只看得到 IP，域名规则靠 TLS SNI 还原
+sniffer:
+  enable: true
+  parse-pure-ip: true
+  override-destination: true     # 出口节点场景需要；容器内透明代理场景反而要关
+
+dns:
+  enable: true
+  listen: 0.0.0.0:1053
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  fallback:
+    - https://1.1.1.1/dns-query
+    - https://8.8.8.8/dns-query
+
+# 订阅：节点只从这里来
+proxy-providers:
+  provider-a:
+    type: http
+    url: "<订阅地址>"
+    interval: 10800              # 3 小时
+    path: ./providers/provider-a.yaml
+    health-check:
+      enable: true
+      url: https://www.gstatic.com/generate_204
+      interval: 600
+    # 需要走代理才能拉到订阅时加这一行（直连 403 / 内核报 EOF 时用）
+    # proxy: 节点选择
+
+proxy-groups:
+  - name: 节点选择
+    type: select
+    use: [provider-a]
+  - name: 自动选择
+    type: url-test
+    use: [provider-a]
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
+  # 地区敏感服务单独一组：用「能被目标明确拒绝」的地址当探针
+  - name: AI节点
+    type: url-test
+    use: [provider-a]
+    filter: "(美国|日本|新加坡|韩国|台湾)"
+    exclude-filter: "(香港|香港|HK)"
+    url: https://www.google.com/
+    expected-status: 200         # 需要 mihomo >= 1.18
+    interval: 300
+
+rules:
+  # 🔴 顺序是命门：具体域名一定要排在宽关键词和 GEOIP,CN 之前
+  # - DOMAIN-SUFFIX,generativelanguage.googleapis.com,AI节点
+  # - DOMAIN-KEYWORD,gemini,AI节点
+  # - DOMAIN-SUFFIX,google.com,AI节点
+  # - DOMAIN-KEYWORD,google,节点选择
+  # - DOMAIN-SUFFIX,toutiao.com,DIRECT
+  # - DOMAIN-SUFFIX,bilibili.com,DIRECT
+  # ...
+  # - GEOIP,CN,DIRECT
+  - MATCH,节点选择

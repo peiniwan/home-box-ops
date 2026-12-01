@@ -1,0 +1,20 @@
+# /etc/systemd/system/mirror.service
+# 夜间镜像：上电 → rsync → 卸载 → 断电。
+# 关键：ExecStopPost 保证「不管怎么结束都会断电」，否则盘会挂一整天。
+
+[Unit]
+Description=Mirror data disk to backup disk
+After=network-online.target
+# 别加 Conflicts=janitor.service —— oneshot 启动会把正在跑的镜像直接 stop 掉
+
+[Service]
+Type=oneshot
+Environment=BOX_ENV=/etc/home-box/box.env
+ExecStart=/usr/local/sbin/backup-disk.sh on
+ExecStart=/usr/local/sbin/mirror.sh
+ExecStopPost=-/usr/local/sbin/backup-disk.sh off
+TimeoutStartSec=6h
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,15 @@
+# /etc/systemd/system/mirror.timer
+# 每天 03:00 镜像；周日那次由 mirror.sh 自己带上 --checksum（不要另排一个 timer，
+# 否则刚断掉的盘会在几分钟后又被拉起来）。
+
+[Unit]
+Description=Daily mirror to backup disk
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+RandomizedDelaySec=300
+Persistent=true
+Unit=mirror.service
+
+[Install]
+WantedBy=timers.target
