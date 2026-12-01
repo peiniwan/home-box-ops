@@ -212,6 +212,10 @@ curl -x http://127.0.0.1:7890 -I https://www.google.com/ | grep -i location
 
 ---
 
+> 「哪个节点快、怎么测才不算错」单独一篇：`docs/proxy-speedtest.md`。
+
+---
+
 ## 5. DNS：为什么「App 正常、浏览器打不开」
 
 同一个毛病有两个完全不同的根因，别混：

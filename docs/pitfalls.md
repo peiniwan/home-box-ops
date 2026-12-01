@@ -69,6 +69,7 @@
 | 拔盘后系统卡死 | 数据盘上跑着 swapfile | `swapon --show` | 拔盘前 `swapoff -a` + `poweroff` |
 | 开机卡在 fsck 不动 | fstab 没加 `nofail` | `cat /etc/fstab` | 补 `nofail,x-systemd.device-timeout=10` |
 | 备份盘卷标/UUID 对不上 | 换过盘 | `blkid` | 用 LABEL 挂载，别写 UUID；换盘后重新核 |
+| 🔴 整盘镜像恢复后起不来 | 运行中 `dd` 出来的系统盘镜像不一致（journal/数据库在写） | `e2fsck -fn` 看有没有错 | 一张卡启动、把系统盘当从盘 dd；或接受恢复后 fsck 一次 |
 
 ---
 
@@ -105,6 +106,9 @@
 | 满屋子说英文 | 片源双音轨，英语被标成 default | `ffprobe` 看 `stream_disposition=default` | remux 交换顺序，`-map 0:s?` 别漏 |
 | 🔴 替换大文件失败、`/tmp` 满了 | `/tmp` 是 tmpfs，跨分区 `mv` 变成复制 | `df -h /tmp` | 同分区 rename |
 | 改完名播放进度归零 | 播放器按 URL 记进度 | — | 交付后别再改名 |
+| 🔴 直播源列表突然空了 | 探活全失败仍照写覆盖 | 看日志里「总数/可用」 | 低于上次 30% 判异常，保留旧表不替换 |
+| 探活一轮之后源全死 | 并发太高把源站打爆 | 同一域名是否连打几十个 | 并发降到 8–16，按域名分组串行 |
+| 频道能点开但黑屏 | 只看 HTTP 200，没验流 | `ffprobe` 读 3 秒有没有 `v:0` | 探活改成真解码 |
 
 ---
 

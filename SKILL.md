@@ -1,6 +1,6 @@
 ---
 name: home-box-ops
-description: 运维一台低配 Linux 小盒子（电视盒子 / 树莓派 / 退役迷你主机）搭成的家庭服务器：Tailscale 远程接入与出口节点、Vaultwarden 密码库、PhotoPrism 相册、Syncthing 多设备同步、Samba 共享、aria2 下载机（自动改中文名 / 补中文字幕 / 内封 / 码率限制）、mihomo 代理、网页面板、定时任务（备份盘断电镜像、清理、设备巡检、掉电取证）、以及常驻在 Telegram 里的 Hermes AI 管家和纯命令行的备胎 pi（含 Telegram 话题分区：运维/告警/日报/下载）。用户说「家里没网了 / 盒子连不上 / 下个电影 / 手机看片卡 / 相册不显示 / 同步没反应 / 备份跑了吗 / 磁盘满了 / 面板打不开 / 帮我叫醒电脑 / AI 不回话 / 消息发错话题」时使用。
+description: 运维一台低配 Linux 小盒子（电视盒子 / 树莓派 / 退役迷你主机）搭成的家庭服务器：Tailscale 远程接入与出口节点、Vaultwarden 密码库、PhotoPrism 相册、Syncthing 多设备同步、Samba 共享、aria2 下载机（自动改中文名 / 补中文字幕 / 内封 / 码率限制）、mihomo 代理、网页面板、定时任务（备份盘断电镜像、清理、设备巡检、掉电取证）、以及常驻在 Telegram 里的 Hermes AI 管家和纯命令行的备胎 pi（含 Telegram 话题分区：运维/告警/日报/下载）。用户说「家里没网了 / 盒子连不上 / 盒子起不来 / 数据没了 / 下个电影 / 手机看片卡 / 电视看不了 / 直播源失效 / 相册不显示 / 同步没反应 / 备份跑了吗 / 磁盘满了 / 面板打不开 / 帮我叫醒电脑 / 哪个节点快 / AI 不回话 / 消息发错话题」时使用。
 ---
 
 # 低配家庭服务器（小盒子）运维
@@ -91,6 +91,9 @@ tailscale status    # 认准盒子的那一行，别看串本机自己的地址
 | 「AI 管家不回话 / 怎么让它干活 / 它挂了 / 消息发错话题」 | `docs/ai-agent.md` |
 | 「面板打不开 / 想加个卡 / 流量数字不对」 | `docs/dashboard.md` |
 | 「签到 / 积分 / 蹲价格 / 每日任务没跑」 | `docs/daily-tasks.md` |
+| 「哪个节点快 / 帮我测速 / 看 YouTube 走哪条」 | `docs/proxy-speedtest.md` |
+| 「电视看不了 / 直播源失效 / 频道列表空了」 | `docs/iptv.md` |
+| 「盒子起不来 / 数据没了 / 忘记密码 / 怎么恢复」 | `docs/disaster.md` |
 | 「磁盘满了 / 定时任务没执行 / 通知没发出来」 | `docs/automation.md` |
 | 任何报错、任何「上次是怎么修的」 | `docs/pitfalls.md` ← **优先查这里** |
 
