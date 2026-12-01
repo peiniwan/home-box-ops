@@ -1,6 +1,9 @@
 # 盒子里的两个 AI：一个干活，一个救命
 
 > 这一页是「好玩」的部分，也是最容易翻车的地方——因为**它手里有 root 权限**。
+>
+> 框架用 **Hermes**（开源、能自托管、跑得动 2G 机器）。别的 Agent 也能套这套思路，
+> 但下面的路径、命令、内存数字都是按 Hermes 写的。
 
 ---
 
@@ -12,7 +15,7 @@
 | 入口 | 手机上的聊天窗口 | SSH 进去手动敲 |
 | 内存 | 200–300 MB | 0（不跑就不占） |
 | 干什么 | 日常：查日志、下片、改配置、看状态 | 主 AI 把自己依赖的服务搞死时，进场救人 |
-| 典型问题 | 主 AI 手上有 root，它可能把自己搞崩 | 平时用不上，但它不能依赖主 AI 的任何组件 |
+| 典型问题 | 手上有 root，可能把自己搞崩 | 平时用不上，但它不能依赖主 AI 的任何组件 |
 
 **核心判断**：常驻管家越"聪明"（装插件、加扩展、开一堆 platform），在最需要它的那一刻越容易一起挂。
 所以备胎的设计哲学是**寒酸**：只保留三样能力——跑命令、读文档、改文件。
@@ -21,40 +24,105 @@
 
 ---
 
-## 1. 常驻管家
+## 1. 为什么推荐 Hermes
 
-### 需要的东西
+选它不是因为"最强"，是因为这几条刚好对上低配盒子的需求：
 
-1. 一个能跑命令、能读写文件的 Agent 框架；
-2. 一个消息通道（Telegram 最省事，Bot API 只要一个 token）；
-3. **一份手册**（就是你这个仓库的 `SKILL.md` + `docs/`）。
+| 需求 | Hermes 的情况 |
+| --- | --- |
+| 跑得动 2G / 四核 ARM | 单进程常驻约 250 MB，纯 Python，没有浏览器依赖 |
+| 模型可换 | 后端可以是 DeepSeek 这类便宜 API，一个月几块钱 |
+| 消息通道可加 | 平台是 **adapter 插件**（telegram / 飞书…），关掉一个就少一份内存 |
+| 能长期住着 | 用户级 systemd 服务，`Restart=always`，每天定时自重启 |
+| 会越用越熟 | 有 **skills 目录**，可以把踩过的坑写成文档挂上去，下次自动读 |
 
-第 3 点才是关键。模型每个月都在换，手册是越用越厚的资产。
+最后一条是决定性的：**它的聪明不全来自模型，来自那本越攒越厚的手册。**
+模型每个月都在换，手册是资产。
 
-### Telegram 侧
+> 装法以官方文档为准，这里只记部署时真正会绊住人的地方。
+> 常见形态：独立虚拟环境 → `config.yaml`（模型/平台/托管块）+ `.env`（凭据）→ 用户级 systemd 单元。
 
-```bash
-# 找 @BotFather → /newbot → 拿到 token
-# 装好后先自测，别等它上线才发现 token 是错的
-curl -s "https://api.telegram.org/bot<TOKEN>/getMe"
+---
+
+## 2. Telegram 侧：一定要开话题（这是最值的一条经验）
+
+第一次用会觉得"一个聊天窗口就够了"。用两周就会发现：**下载完成的通知、半夜的告警、
+你让它干的活、它自己汇报的日报，全堆在一条时间线上**，翻历史像考古。
+
+Telegram 的**话题（Topics）** 正好解决这件事。开了之后它不只是一个 UI 分组：
+
+- 每个话题 = **一个独立的会话上下文**。管家在「运维」话题里的记忆，不会串到「下载」话题；
+- 手机上按话题分类翻，告警永远在「告警」那一栏，不会被闲聊冲走；
+- 你可以**只给某个话题设静音**，比如「下载完成」静音、「告警」响铃；
+- 你让它干活时，天然带上了"这是哪类事"的上下文，少解释一句。
+
+### 怎么开
+
+```
+1. 在 Telegram 建一个群（或用一个已有的群），群设置里开启 Topics
+2. 对 @BotFather：/mybots → 选你的 bot → Bot Settings → Threaded Mode（打开）
+3. 建几个话题：运维 / 下载 / 告警 / 日报 / 折腾
+4. 发消息时带上 message_thread_id
 ```
 
-**国内网络的现实**：`api.telegram.org` 通常直连不通（`000` / 超时），必须走本地代理端口。
-把 `TELEGRAM_PROXY=http://127.0.0.1:7893` 写进 `.env`。
+私聊也能开话题（在 BotFather 里允许后，客户端会出现"话题"入口），适合只有自己用的场景。
+
+### 代码里必须带 thread_id
+
+```bash
+curl -s -m 25 -x http://127.0.0.1:7893 \
+  "https://api.telegram.org/bot$TOKEN/sendMessage" \
+  --data-urlencode "chat_id=$CHAT_ID" \
+  --data-urlencode "message_thread_id=$THREAD_ID" \
+  --data-urlencode "text=$MSG"
+```
+
+> 🔴 **漏了 `message_thread_id`，消息会落到「全部」主线，你在话题里根本看不见。**
+> 这不是"发送失败"（返回照样 `ok:true`），是"发到了另一个地方"——最容易白查半小时的那种。
+
+### thread_id 怎么查
+
+话题标题不是 id，id 是一个数字。三种查法：
+
+1. 在那个话题里发一条消息，`getUpdates` 里看 `message.message_thread_id`；
+2. 用 `getMe` 看 `has_topics_enabled` 是不是 true（false 说明 Threaded Mode 没生效）；
+3. 写个小脚本列该群所有 topic（视 bot 权限而定）。
+
+### 建议的话题划分
+
+| 话题 | 放什么 | 静音 |
+| --- | --- | --- |
+| 运维 | 你让它干的活、它的排查结论 | 不静音 |
+| 告警 | 陌生设备、磁盘满、任务失败、备份没跑 | **不静音** |
+| 日报 | 每天一条汇总（流量/清理/备份） | 静音 |
+| 下载 | 下载完成、字幕内封结果 | 静音 |
+| 折腾 | 试新东西、临时脚本 | 静音 |
+
+**判断标准**：**需要你立刻做点什么的，单独一个不静音的话题。** 其余的都可以压。
+
+### 和「两个 AI」的关系
+
+管家和备胎可以共用同一个 bot、不同话题（比如备胎发到「告警」），也可以各用各的 bot。
+共用的好处是只维护一份凭据；分开的好处是备胎在主网关挂掉时**完全独立**。
+倾向后者——备胎的意义就是"不依赖"。
+
+---
+
+## 3. 部署要点
 
 ### 服务化
 
 ```ini
 # /etc/systemd/system/agent-gateway.service
 [Unit]
-Description=Agent gateway
+Description=Agent gateway (Hermes)
 After=network-online.target
 
 [Service]
 Type=simple
 Environment=XDG_RUNTIME_DIR=/run/user/0
 EnvironmentFile=/etc/agent/env
-ExecStart=/usr/local/bin/agent gateway run
+ExecStart=/usr/local/bin/hermes gateway run
 Restart=always
 RestartSec=10
 MemoryMax=900M
@@ -65,6 +133,7 @@ WantedBy=multi-user.target
 
 - `Restart=always` + `MemoryMax`：内存到顶就重启自己，别把整机 OOM 拖下水。
 - 每天凌晨排一次重启（状态清零）。实测重启后 Telegram 会断十几秒，正常。
+- `XDG_RUNTIME_DIR` 不能少：用户级服务的 socket 靠它找，缺了会报一些莫名其妙的连接错误。
 
 ### 手册放在哪
 
@@ -74,7 +143,7 @@ WantedBy=multi-user.target
     docs/*.md       ← 分模块细节
 ```
 
-给 AI 的提示词只需要一句：
+给它的提示词只需要一句：
 
 > 动手之前先读 `SKILL.md`，里面的纪律和判据优先于你的直觉。
 
@@ -93,7 +162,7 @@ Telegram 需要代理，而**代理挂了的时候，往往正是你最需要它
 
 改配置的三个纪律：
 
-- **不要用 `config set` 类命令**：在大配置上可能卡几十秒都跑不完。
+- **不要用 `hermes config set`**：在大配置上可能卡几十秒都跑不完。
 - **不要用 YAML 库整体 round-trip**：配置文件里全是注释，会被洗掉。只做定点文本替换。
 - **必须原子写**：备份 → 写 `.tmp` → `yaml.safe_load` 校验 → `os.replace` 换入 → 重启 → 起不来自动回滚。
 
@@ -103,9 +172,9 @@ Telegram 需要代理，而**代理挂了的时候，往往正是你最需要它
 
 ---
 
-## 2. 备胎
+## 4. 备胎
 
-一个纯 CLI 的 Agent，装在一个**独立前缀**里（不共享主 AI 的 venv，避免依赖打架）。
+一个纯 CLI 的 Agent，装在**独立前缀**里（不共享主 AI 的 venv，避免依赖打架）。
 
 ```bash
 # 包装器：喂 key、加守卫、指向同一份手册
@@ -126,7 +195,7 @@ Telegram 需要代理，而**代理挂了的时候，往往正是你最需要它
 
 ```bash
 systemctl --user status agent-gateway     # 服务状态
-ps -eo args | grep -c '^agent '           # 真进程数（行首锚定）
+ps -eo args | grep -c '^hermes'           # 真进程数（行首锚定）
 ls -l <DATA_ROOT>/agent/config.yaml       # 配置有没有被改坏
 tail -50 <DATA_ROOT>/logs/gateway.log
 ```
@@ -137,7 +206,7 @@ tail -50 <DATA_ROOT>/logs/gateway.log
 
 ---
 
-## 3. 安全边界（这一节比上面都重要）
+## 5. 安全边界（这一节比上面都重要）
 
 它手里有 root，能 `rm -rf`、能改网络、能格式化。所以：
 
@@ -153,7 +222,7 @@ tail -50 <DATA_ROOT>/logs/gateway.log
 
 ---
 
-## 4. 它到底能帮上什么忙（真实收益）
+## 6. 它到底能帮上什么忙（真实收益）
 
 | 场景 | 以前 | 现在 |
 | --- | --- | --- |

@@ -128,7 +128,8 @@
 | 症状 | 根因 | 判据 | 解法 |
 | --- | --- | --- | --- |
 | 网关切完内存省了「-100M」 | cgroup 内存要 1–2 分钟才稳 | 等 `age>=120` 再读 | 动作只报切换前，差值延后算 |
-| `<Agent 框架> config set` 卡住 | 大配置上会卡几十秒 | — | 定点文本替换 + 原子写 |
+| 🔴 消息发出去了，但话题里看不到 | 漏了 `message_thread_id`，落到「全部」主线 | 返回是 `ok:true`，别拿它判断 | 每条都显式带 thread_id；`getMe` 看 `has_topics_enabled` |
+| `hermes config set` 卡住 | 大配置上会卡几十秒 | — | 定点文本替换 + 原子写 |
 | 改 YAML 后注释全没了 | 用 YAML 库整体 round-trip | `git diff` 一看 | 只做定点替换 |
 | 🔴 定时唤醒电脑，注册成功但不醒 | Windows `RTCWAKE` 默认是「仅限重要定时器」 | `powercfg /q SCHEME_CURRENT SUB_SLEEP RTCWAKE` | AC/DC 都改成 1，再 `setactive` |
 | 🔴 电脑被半夜叫醒 | Windows 更新任务的 `WakeToRun` | `powercfg /lastwake`；`Get-ScheduledTask \| ? {$_.Settings.WakeToRun}` | 关 `WakeToRun`（**`Disabled` 状态也会唤醒！**）+ 策略层禁更新唤醒 |
