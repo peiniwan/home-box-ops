@@ -96,6 +96,20 @@ photoprism index --path <originals> --mode update
 如果 A 文件夹包含了 B 文件夹，而两个都共享了，手机会把自己上传的照片再下载回来一次。
 **同一份数据只共享最外层那一个。**
 
+### 不必连 WiFi：同步走公网，用流量也能传
+
+手机上装 Syncthing 后，它和盒子之间是**走公网打洞**的，不需要和盒子在同一个 WiFi 下。
+所以人在外面拍的照片，一样会自己传回家。
+
+但两件事得知道：
+
+- **走中继时很慢**：两边都在 NAT 后面、打不通直连时会走中继，实测只有 0.2 MB/s 左右。
+  几十 G 的相册在这种速度下要走好几天，而且吃手机流量。
+- **大文件建议等 WiFi**：手机上把「仅 WiFi 同步」打开，只让照片这类小文件走流量；
+  视频备份之类的，回到 WiFi 再传。
+
+> 手机端的开关一般在同步文件夹设置里：`仅通过 WiFi 同步`（Android）/ 后台刷新（iOS 需要 App 在前台）。
+
 ### 「这个子目录不要，别的照旧」
 
 在文件夹根的 `.stignore` 里写**根锚定**的路径：
@@ -224,5 +238,5 @@ curl -s -o /dev/null -w '%{http_code}\n' http://<BOX_IP>:2342/        # 相册
 curl -s -o /dev/null -w '%{http_code}\n' http://<BOX_IP>:8384/        # 同步
 smbclient -L //<BOX_IP> -U share -N | head                            # 共享
 curl -sI http://<BOX_IP>:8090/<某个文件> | grep -i 'accept-ranges'    # 206/bytes
-# 手机上：连 WiFi → 拍一张照 → 5 分钟内家里出现 → 相册里能看到
+# 手机上：拍一张照（家里 WiFi 或蜂窝都行）→ 5 分钟内家里出现 → 相册里能看到
 ```

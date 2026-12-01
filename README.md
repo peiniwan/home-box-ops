@@ -42,7 +42,7 @@
 | 模块 | 用到的软件 | 说明 |
 | --- | --- | --- |
 | **私人密码库** | Vaultwarden（docker） | Bitwarden 客户端直连，数据在自己硬盘上，不再交年费 |
-| **全家云相册** | PhotoPrism + Syncthing | 手机连 WiFi 自动上传，家里删了手机也同步删，有回收站 |
+| **全家云相册** | PhotoPrism + Syncthing | 拍完自动传回家，**连不连 WiFi 都行**；家里删了手机也同步删，有回收站 |
 | **家庭影院** | aria2 + AriaNg + nginx + ffmpeg | 手机丢任务 → 自动下 → 自动改中文名 → 自动补字幕 → 内封进视频 |
 | **局域网共享盘** | Samba | 电视、盒子、电脑直接读写，老电视也认 |
 | **笔记同步中心** | Syncthing | Obsidian 在手机 / 电脑 / 平板之间秒对齐 |
