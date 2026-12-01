@@ -129,6 +129,10 @@
 | --- | --- | --- | --- |
 | 网关切完内存省了「-100M」 | cgroup 内存要 1–2 分钟才稳 | 等 `age>=120` 再读 | 动作只报切换前，差值延后算 |
 | 🔴 消息发出去了，但话题里看不到 | 漏了 `message_thread_id`，落到「全部」主线 | 返回是 `ok:true`，别拿它判断 | 每条都显式带 thread_id；`getMe` 看 `has_topics_enabled` |
+| 🔴 备胎越用越"顺手"，某天救不了 | 给它装了皮肤/插件/扩展/一堆 MCP，内存和依赖一起涨 | 启动要几秒？`ps -o rss= -p <pid>` | 只留「跑命令、读文档、改文件」；插件与 MCP 全删 |
+| 备胎装完跑不起来 | 有 MCP 就多一个子进程；2G 机器开三个直接没内存 | `ps --ppid <pid>` 数子进程 | 一个都别挂；需要外部能力就用 shell 调命令 |
+| 备胎装不上 / 装完 import 就崩 | 硬装到系统 Python（PEP 668），或源码现场编译 | `pip show <包>` 看装到哪；`uname -m` 看架构 | 独立 venv；优先 arm64 wheel，别在盒子上编译大包 |
+| 明明能用却"没反应" | 非交互 shell（cron / ssh 单命令）没有 TTY 或 PATH 不全 | 手动跑正常、脚本里输出为空 | wrapper 里用绝对路径；必要时 `< /dev/null` |
 | `hermes config set` 卡住 | 大配置上会卡几十秒 | — | 定点文本替换 + 原子写 |
 | 改 YAML 后注释全没了 | 用 YAML 库整体 round-trip | `git diff` 一看 | 只做定点替换 |
 | 🔴 定时唤醒电脑，注册成功但不醒 | Windows `RTCWAKE` 默认是「仅限重要定时器」 | `powercfg /q SCHEME_CURRENT SUB_SLEEP RTCWAKE` | AC/DC 都改成 1，再 `setactive` |
