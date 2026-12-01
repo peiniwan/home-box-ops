@@ -92,7 +92,7 @@ tailscale status    # 认准盒子的那一行，别看串本机自己的地址
 | 「面板打不开 / 想加个卡 / 流量数字不对」 | `docs/dashboard.md` |
 | 「签到 / 积分 / 蹲价格 / 每日任务没跑」 | `docs/daily-tasks.md` |
 | 「哪个节点快 / 帮我测速 / 看 YouTube 走哪条」 | `docs/proxy-speedtest.md` |
-| 「电视看不了 / 直播源失效 / 频道列表空了」 | `docs/iptv.md` |
+| 「电视看不了 / 直播源失效 / 频道列表空了 / 怎么更新源」 | `docs/iptv.md` |
 | 「盒子起不来 / 数据没了 / 忘记密码 / 怎么恢复」 | `docs/disaster.md` |
 | 「磁盘满了 / 定时任务没执行 / 通知没发出来」 | `docs/automation.md` |
 | 任何报错、任何「上次是怎么修的」 | `docs/pitfalls.md` ← **优先查这里** |
