@@ -1,6 +1,6 @@
 # 下载机：从「丢个磁力」到「电视上直接能看」
 
-> ⚠️ 影视下载的著作权风险主要来自做种上传，请先读 [DISCLAIMER.md](../DISCLAIMER.md)。
+> ⚠️ 影视下载的著作权风险主要来自做种上传，见 [DISCLAIMER.md](../DISCLAIMER.md)。
 
 > 电视直播（不是点播）另有一套：筛选与 m3u 生成见 `docs/iptv.md`。
 

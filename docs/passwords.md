@@ -1,6 +1,6 @@
 # 密码库：Vaultwarden
 
-> ⚠️ 把数据放在自建服务上，安全责任就从厂商转到了你；见 [DISCLAIMER.md](../DISCLAIMER.md)。
+> ⚠️ 数据放在自建服务上，安全责任就从厂商转到你；见 [DISCLAIMER.md](../DISCLAIMER.md)。
 
 > 一句话：它是 **Bitwarden 服务端的轻量实现**，单个 Rust 二进制，跑在一个 docker 容器里，
 > 手机和电脑继续用官方 Bitwarden 客户端，只是数据落在你自己的硬盘上。
