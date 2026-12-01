@@ -162,7 +162,9 @@ docs/photos-sync.md      ← 相册 + 多设备同步 + SMB
 docs/media.md            ← 下载机全流程（这部分坑最多）
 docs/pc-power.md         ← 电脑睡/醒：有线 WoL vs 笔记本定时唤醒
 docs/ai-agent.md         ← 两个 AI
-docs/automation.md       ← 定时任务 + 面板
+docs/automation.md       ← 定时任务 + 通知纪律
+docs/dashboard.md        ← 面板：20 多张卡片的可选清单 + 最简实现
+docs/daily-tasks.md      ← 签到 / 积分 / 蹲价格这类每日任务怎么写
 docs/pitfalls.md         ← 踩坑总表，出问题先查这里
 ```
 
@@ -183,7 +185,9 @@ docs/
   media.md                aria2 下载机：找源、码率、字幕、音轨、改名
   pc-power.md             电脑睡/醒：有线 WoL、笔记本 RTC 定时唤醒、静默唤醒
   ai-agent.md             双 AI：常驻管家 + 备胎
-  automation.md           定时任务体系、面板、监控口径
+  automation.md           定时任务体系、通知纪律
+  dashboard.md            面板卡片清单、布局、实现骨架
+  daily-tasks.md          每日任务：签到 / 积分 / 蹲价格的状态机
   pitfalls.md             坑总表（按模块，症状 → 判据 → 解法）
 scripts/
   box.env.example         所有参数集中在这里

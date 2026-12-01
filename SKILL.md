@@ -89,7 +89,9 @@ tailscale status    # 认准盒子的那一行，别看串本机自己的地址
 | 「下个电影 / 有字幕的 1080p / 下完没字幕 / 手机看片卡」 | `docs/media.md` |
 | 「让电脑睡 / 定时叫醒 / 电脑没醒 / 唤醒没反应」 | `docs/pc-power.md` |
 | 「AI 管家不回话 / 怎么让它干活 / 它挂了」 | `docs/ai-agent.md` |
-| 「面板打不开 / 流量数字不对 / 加个卡片」 | `docs/automation.md` |
+| 「面板打不开 / 想加个卡 / 流量数字不对」 | `docs/dashboard.md` |
+| 「签到 / 积分 / 蹲价格 / 每日任务没跑」 | `docs/daily-tasks.md` |
+| 「磁盘满了 / 定时任务没执行 / 通知没发出来」 | `docs/automation.md` |
 | 任何报错、任何「上次是怎么修的」 | `docs/pitfalls.md` ← **优先查这里** |
 
 ---
