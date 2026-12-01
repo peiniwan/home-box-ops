@@ -67,7 +67,7 @@
 | 项 | 花钱 | 替代对象 |
 | --- | --- | --- |
 | 二手电视盒子 | 80–200 元 | — |
-| 硬盘盒 + 旧硬盘 | 抽屉里翻出来 | 群晖 / 威联通入门款 1000+ 元 |
+| 硬盘盒 + 旧硬盘 | 抽屉里翻出来 | 成品 NAS 入门款，1000+ 元 |
 | 轻量云服务器（1C1G） | 100–300 元/年 | 已退 |
 | 密码库订阅 | 200–400 元/年 | 已退 |
 | 相册云空间 | 100–300 元/年 | 已退 |
@@ -146,6 +146,7 @@ CPU    负载 0.33（四核满载 4.0）
 
 1. 把整个仓库喂给 Agent，或把 `SKILL.md` 放进它的 skills 目录。
 2. 复制 `scripts/box.env.example` 为 `box.env`，把你家的 IP、账号、路径填进去（**只填这一处**）。
+   （Agent 还要读 `docs/agent-notes.md` —— 那里写了它会踩的坑和必须停手问你的情形。）
 3. 对 Agent 说：
 
    > 读 SKILL.md，按 docs/install.md 帮我把这台盒子装起来。我的参数在 box.env。
@@ -184,6 +185,7 @@ README.md                 你正在看的
 SKILL.md                  给 AI Agent 的操作手册（含纪律、判据、排障顺序）
 docs/
   architecture.svg        架构图（README 里那张）
+  agent-notes.md          给接手的 Agent：十三类翻车点与自检清单
   install.md              装机：刷系统 → 静态 IP → 挂盘 → docker → 目录约定
   network.md              远程接入、出口节点、DNS 污染、双层 NAT
   storage-backup.md       备份盘断电、镜像与校验、换盘恢复、灾难演练
